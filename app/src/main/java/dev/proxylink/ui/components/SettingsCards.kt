@@ -35,11 +35,11 @@ import dev.proxylink.ui.theme.SpojShapes
 fun CategoryCard(@DrawableRes icon: Int, title: String, summary: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val s = Spoj.colors
     Row(
-        modifier.fillMaxWidth().defaultMinSize(minHeight = 80.dp)
+        modifier.fillMaxWidth().defaultMinSize(minHeight = 72.dp)
             .clip(SpojShapes.lg).background(s.card, SpojShapes.lg).border(1.dp, s.outline, SpojShapes.lg)
             .spojClickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {}
-            .padding(ProxyTokens.section),
+            .padding(horizontal = ProxyTokens.section, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

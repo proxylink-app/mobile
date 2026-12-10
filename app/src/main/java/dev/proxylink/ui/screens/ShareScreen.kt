@@ -21,6 +21,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.proxylink.R
@@ -70,9 +72,11 @@ fun ShareScreen(onScan: () -> Unit, onShowQr: () -> Unit) {
             else -> true
         }
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = ProxyTokens.screenMargin, vertical = ProxyTokens.gap), verticalArrangement = Arrangement.spacedBy(ProxyTokens.section)) {
+    val dayCtx = LocalContext.current
+    val days = shown.groupBy { java.time.Instant.ofEpochMilli(it.ts).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }
+    Column(Modifier.fillMaxSize().padding(horizontal = ProxyTokens.screenMargin, vertical = ProxyTokens.gap), verticalArrangement = Arrangement.spacedBy(ProxyTokens.gap)) {
         ScreenHeader(stringResource(R.string.tab_share))
-        ProxyWrapSegments(
+        ProxyRowSegments(
             listOf(
                 stringResource(R.string.share_f_all), stringResource(R.string.share_state_active), stringResource(R.string.share_state_waiting),
                 stringResource(R.string.share_state_done), stringResource(R.string.share_f_unfinished),
@@ -85,14 +89,33 @@ fun ShareScreen(onScan: () -> Unit, onShowQr: () -> Unit) {
             contentPadding = PaddingValues(bottom = ProxyTokens.gap + LocalBottomBarInset.current),
         ) {
             if (shown.isEmpty()) item { StateNote(stringResource(R.string.share_empty)) }
-            items(shown, key = { it.key }) { row ->
-                Box(Modifier.animateItem()) {
-                    val label = stringResource(stateLabel(row.state))
-                    if (row.item != null) HistoryRow(row.item, actions = true, stateLabel = label)
-                    else TransferRow(row.transfer!!, row.state, label)
+            // the list is grouped by day (the rows are already newest first): a small heading before the first row of each day
+            days.forEach { (day, dayRows) ->
+                item(key = "day:$day") {
+                    Text(dayLabel(dayCtx, day), style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), color = Spoj.colors.text2, modifier = Modifier.padding(top = ProxyTokens.gap).semantics { heading() })
+                }
+                items(dayRows, key = { it.key }) { row ->
+                    Box(Modifier.animateItem()) {
+                        val label = stringResource(stateLabel(row.state))
+                        if (row.item != null) HistoryRow(row.item, actions = true, stateLabel = label)
+                        else TransferRow(row.transfer!!, row.state, label)
+                    }
                 }
             }
         }
+    }
+}
+
+// the heading of a day: today, yesterday, or the date with the weekday
+private fun dayLabel(ctx: android.content.Context, day: java.time.LocalDate): String {
+    val today = java.time.LocalDate.now()
+    return when (day) {
+        today -> ctx.getString(R.string.share_day_today)
+        today.minusDays(1) -> ctx.getString(R.string.share_day_yesterday)
+        else -> DateUtils.formatDateTime(
+            ctx, day.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(),
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL,
+        )
     }
 }
 

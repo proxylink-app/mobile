@@ -792,4 +792,6 @@
     <string name="dash_stat_none">zatím žádný</string>
     <string name="dash_text_title">Odeslat text</string>
     <string name="dash_text_hint">Text k odeslání</string>
+    <string name="share_day_today">Dnes</string>
+    <string name="share_day_yesterday">Včera</string>
 </resources>

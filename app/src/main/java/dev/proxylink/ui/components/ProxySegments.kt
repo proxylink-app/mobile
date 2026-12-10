@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -77,6 +78,29 @@ fun ProxyWrapSegments(labels: List<String>, index: Int, onIndex: (Int) -> Unit, 
                 Modifier.height(ProxyTokens.buttonSmall).clip(shape)
                     .background(if (on) s.accentContainer else Color.Transparent, shape).border(0.5.dp, s.outlineStrong, shape)
                     .selectable(selected = on, role = Role.Tab, onClick = { onIndex(i) }).padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium), color = if (on) s.text else s.text2, maxLines = 1)
+            }
+        }
+    }
+}
+
+// the filters of the share page on ONE row: the same 40 dp pills as ProxyWrapSegments, the row scrolls sideways when the labels do not fit
+@Composable
+fun ProxyRowSegments(labels: List<String>, index: Int, onIndex: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val s = Spoj.colors
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ProxyTokens.gap),
+    ) {
+        labels.forEachIndexed { i, label ->
+            val on = i == index
+            Box(
+                Modifier.height(ProxyTokens.buttonSmall).clip(shape)
+                    .background(if (on) s.accentContainer else Color.Transparent, shape).border(0.5.dp, s.outlineStrong, shape)
+                    .selectable(selected = on, role = Role.Tab, onClick = { onIndex(i) }).padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium), color = if (on) s.text else s.text2, maxLines = 1)

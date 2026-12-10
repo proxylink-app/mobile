@@ -22,7 +22,7 @@ fun SettingsScreen(onOpen: (String) -> Unit) {
     val secured = AuthPurpose.entries.any { Biometrics.required(it) }
     Column(
         Modifier.fillMaxSize().verticalScrollCompat().padding(horizontal = ProxyTokens.screenMargin, vertical = ProxyTokens.gap),
-        verticalArrangement = Arrangement.spacedBy(ProxyTokens.section),
+        verticalArrangement = Arrangement.spacedBy(ProxyTokens.gap),
     ) {
         ScreenHeader(stringResource(R.string.settings))
         CategoryCard(R.drawable.ic_features, stringResource(R.string.title_features), stringResource(R.string.settings_sum_features)) { onOpen("features") }

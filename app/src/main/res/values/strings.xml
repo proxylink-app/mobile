@@ -792,4 +792,6 @@
     <string name="dash_stat_none">none yet</string>
     <string name="dash_text_title">Send text</string>
     <string name="dash_text_hint">Text to send</string>
+    <string name="share_day_today">Today</string>
+    <string name="share_day_yesterday">Yesterday</string>
 </resources>

@@ -223,13 +223,20 @@ fun SectionTitle(text: String) {
 
 @Composable
 fun ScreenHeader(title: String) {
-    Row(Modifier.fillMaxWidth().heightIn(min = ProxyTokens.headerHeight), verticalAlignment = Alignment.CenterVertically) {
-        ProxyLogo(size = 32.dp)
-        Spacer(Modifier.width(12.dp))
-        Text(
-            title, style = if (LocalLegacyLook.current) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
-            color = if (LocalLegacyLook.current) Color.Unspecified else Spoj.colors.text, modifier = Modifier.semantics { heading() },
-        )
+    // v3.0.0: the title in the same type as the name on the dashboard, without the icon (the legacy look keeps its logo)
+    if (LocalLegacyLook.current) {
+        Row(Modifier.fillMaxWidth().heightIn(min = ProxyTokens.headerHeight), verticalAlignment = Alignment.CenterVertically) {
+            ProxyLogo(size = 32.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        }
+    } else {
+        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp), contentAlignment = Alignment.CenterStart) {
+            Text(
+                title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.Medium),
+                color = Spoj.colors.text, modifier = Modifier.semantics { heading() },
+            )
+        }
     }
 }
 
