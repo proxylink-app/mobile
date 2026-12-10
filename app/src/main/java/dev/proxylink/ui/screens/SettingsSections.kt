@@ -137,7 +137,7 @@ private fun DevicesBlock(onScan: () -> Unit) {
                                 ),
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (active) dev.proxylink.ui.theme.Spoj.colors.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -770,7 +770,7 @@ private fun LicensesPanel() {
         Text(stringResource(R.string.set_license_project), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
         Row(Modifier.fillMaxWidth().spojClickable(role = Role.Button) { open = !open }, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.set_license_third), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            Text(stringResource(if (open) R.string.hide else R.string.show), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(if (open) R.string.hide else R.string.show), style = MaterialTheme.typography.bodyMedium, color = dev.proxylink.ui.theme.Spoj.colors.accentText)
         }
         AnimatedVisibility(open) {
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
