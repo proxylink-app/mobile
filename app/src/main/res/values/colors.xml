@@ -1,0 +1,8 @@
+<resources>
+    <!-- launcher icon tile, splash and widget only. the app ui reads the material theme -->
+    <color name="ic_bg">#FF111827</color>
+    <color name="ic_bg_navy_orange">#FF1B2743</color>
+    <color name="brand_bg">#FF0B1220</color>
+    <color name="widget_bg">#FF111827</color>
+    <color name="widget_fg">#FF22C55E</color>
+</resources>

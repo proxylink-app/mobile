@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the AID is F0 + "PROXYLINK" and must equal NfcOfferService.AID. the service only works while the phone is unlocked -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/hce_description"
+    android:requireDeviceUnlock="true">
+    <aid-group
+        android:category="other"
+        android:description="@string/hce_description">
+        <aid-filter android:name="F050524F58594C494E4B" />
+    </aid-group>
+</host-apdu-service>
