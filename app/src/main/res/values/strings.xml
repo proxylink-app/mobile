@@ -784,4 +784,12 @@
     <string name="set_color_orange">Orange</string>
     <string name="set_color_blue">Blue</string>
     <string name="set_color_purple">Purple</string>
+    <string name="dash_stat_received">Received</string>
+    <string name="dash_stat_clipboard">Clipboard</string>
+    <string name="dash_stat_text">Text</string>
+    <string name="dash_stat_last">Last transfer</string>
+    <string name="dash_stat_write">Write</string>
+    <string name="dash_stat_none">none yet</string>
+    <string name="dash_text_title">Send text</string>
+    <string name="dash_text_hint">Text to send</string>
 </resources>

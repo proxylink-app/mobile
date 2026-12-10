@@ -2,6 +2,8 @@ package dev.proxylink.ui.screens
 
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.alpha
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.proxylink.R
 import dev.proxylink.core.Hotspot
+import dev.proxylink.core.History
 import dev.proxylink.core.Link
 import dev.proxylink.core.LinkState
 import dev.proxylink.core.PhoneLink
@@ -93,6 +96,13 @@ fun DashboardScreen(
         else -> Status.NOT_CONNECTED
     }
     fun needDevice() { Toast.makeText(ctx, needConnect, Toast.LENGTH_SHORT).show() }
+    // the third row: small facts and quick actions from what really exists (the history file, the clipboard setting, the link)
+    var textDialog by remember { mutableStateOf(false) }
+    val clipOn = Link.prefs.clipEnabled
+    val received = remember(History.items.size) { History.items.count { it.dir == "in" } }
+    val lastTs = remember(History.items.size) { History.items.maxOfOrNull { it.ts } }
+    // a short phone in landscape has no room for it: the row is shown from 520 dp of height
+    val statRow = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 520
 
     val wide = isWideScreen()
     // the three parts of the page, put one under the other on a phone, in two columns on a tablet (the card of the device on the left, the grid on
@@ -131,7 +141,26 @@ fun DashboardScreen(
                 }
             }
         }
+        if (statRow) {
+            Spacer(Modifier.height(ProxyTokens.gap))
+            Row(Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(ProxyTokens.gap)) {
+                StatTile(stringResource(R.string.dash_stat_received), received.toString(), false, null) { onOpenShare() }
+                if (clipOn) StatTile(stringResource(R.string.dash_stat_clipboard), stringResource(R.string.share_send), !connected, needConnect) {
+                    if (connected) actions.clipboard() else needDevice()
+                }
+                StatTile(stringResource(R.string.dash_stat_text), stringResource(R.string.dash_stat_write), !connected, needConnect) {
+                    if (connected) textDialog = true else needDevice()
+                }
+                StatTile(
+                    stringResource(R.string.dash_stat_last),
+                    if (lastTs == null) stringResource(R.string.dash_stat_none)
+                    else android.text.format.DateUtils.getRelativeTimeSpanString(lastTs, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS, android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE).toString(),
+                    false, null,
+                ) { onOpenShare() }
+            }
+        }
     }
+    if (textDialog) TextSendDialog(onClose = { textDialog = false })
     if (!wide) {
         Column(Modifier.fillMaxSize().padding(horizontal = ProxyTokens.screenMargin)) {
             header()
@@ -215,6 +244,46 @@ private fun StatusCard(status: Status, live: dev.proxylink.core.Transfer?, onSca
             }
         }
     }
+}
+
+// a small tile of the third row (80 dp): the name on top, the value or action word below; same corners and edge as the big tiles
+@Composable
+private fun RowScope.StatTile(title: String, value: String, unavailable: Boolean, unavailableText: String?, onClick: () -> Unit) {
+    val s = Spoj.colors
+    val shape = RoundedCornerShape(12.dp)
+    val fill = if (unavailable) s.disabledFill else s.card
+    val ink = if (unavailable) s.disabledText else s.text
+    val ink2 = if (unavailable) s.disabledText else s.text2
+    Column(
+        Modifier.weight(1f).fillMaxHeight().clip(shape).background(fill, shape).border(0.5.dp, s.outline, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { if (unavailable && unavailableText != null) stateDescription = unavailableText }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(title, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 15.sp), color = ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(value, style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+// the text to the connected device: the same Link.sendText as the share screen uses; nothing is sent when the link is gone
+@Composable
+private fun TextSendDialog(onClose: () -> Unit) {
+    var text by remember { mutableStateOf("") }
+    dev.proxylink.ui.components.AppDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.dash_text_title)) },
+        text = {
+            androidx.compose.material3.OutlinedTextField(
+                value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 6,
+                label = { Text(stringResource(R.string.dash_text_hint)) },
+            )
+        },
+        confirmButton = {
+            dev.proxylink.ui.components.AppTextButton(onClick = { if (text.isNotBlank()) Link.sendText(text); onClose() }, enabled = text.isNotBlank()) { Text(stringResource(R.string.share_send)) }
+        },
+        dismissButton = { dev.proxylink.ui.components.AppTextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 // a tile of the grid: 12 dp corners, a 0.5 dp edge, the icon 24 dp top left, the title 15 sp and the caption 12 sp at the bottom. a tile that

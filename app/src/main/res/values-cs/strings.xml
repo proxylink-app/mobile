@@ -784,4 +784,12 @@
     <string name="set_color_orange">Oranžová</string>
     <string name="set_color_blue">Modrá</string>
     <string name="set_color_purple">Fialová</string>
+    <string name="dash_stat_received">Přijaté</string>
+    <string name="dash_stat_clipboard">Schránka</string>
+    <string name="dash_stat_text">Text</string>
+    <string name="dash_stat_last">Poslední přenos</string>
+    <string name="dash_stat_write">Napsat</string>
+    <string name="dash_stat_none">zatím žádný</string>
+    <string name="dash_text_title">Odeslat text</string>
+    <string name="dash_text_hint">Text k odeslání</string>
 </resources>
