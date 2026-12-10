@@ -29,7 +29,7 @@ class ThemeContrastTest {
     @Test fun specValuesOfBrand() {
         assertEquals("111827", hex(SpojBuiltIn.dark.bg)); assertEquals("1F2937", hex(SpojBuiltIn.dark.card))
         assertEquals("374151", hex(SpojBuiltIn.dark.outline)); assertEquals("4B5563", hex(SpojBuiltIn.dark.outlineStrong))
-        assertEquals("FBBF24", hex(SpojBuiltIn.dark.warning)); assertEquals("1F2937", hex(SpojBuiltIn.dark.disabledFill)); assertEquals("4B5563", hex(SpojBuiltIn.dark.disabledText))
+        assertEquals("FBBF24", hex(SpojBuiltIn.dark.warning)); assertEquals("1F2937", hex(SpojBuiltIn.dark.disabledFill)); assertEquals("6B7280", hex(SpojBuiltIn.dark.disabledText))
         assertEquals("F9FAFB", hex(SpojBuiltIn.light.bg)); assertEquals("F3F4F6", hex(SpojBuiltIn.light.card)); assertEquals("FFFFFF", hex(SpojBuiltIn.light.raised))
         assertEquals("111827", hex(SpojBuiltIn.light.onAccent)); assertEquals("B45309", hex(SpojBuiltIn.light.warning))
         assertEquals("4ADE80", hex(Palettes.brand.dark.success)); assertEquals("15803D", hex(Palettes.brand.light.success))
