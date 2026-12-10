@@ -56,7 +56,8 @@ object AccentStore {
         if (!mono) return base
         return when (mode) {
             AccentMode.NONE -> base
-            AccentMode.STATE -> when (state) { DotState.IDLE -> IdleGrey; DotState.WAITING -> StateOrange; DotState.CONNECTED -> StateGreen }
+            // idle: the plain text color, not the dot grey (#6B7280 is below 4.5:1 as text on the dark surfaces of the theme)
+            AccentMode.STATE -> when (state) { DotState.IDLE -> s.text; DotState.WAITING -> StateOrange; DotState.CONNECTED -> StateGreen }
             AccentMode.COLOR -> color.color
         }
     }

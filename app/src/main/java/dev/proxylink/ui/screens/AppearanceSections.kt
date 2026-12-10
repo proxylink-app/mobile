@@ -138,12 +138,18 @@ private fun AccentColorRow() {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AccentColor.entries.forEach { c ->
             val on = AccentStore.color == c
+            // the touch target is 48 dp, the swatch inside it 40 dp
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(c.color, CircleShape)
-                    .border(if (on) 2.dp else 0.5.dp, if (on) s.text else s.outlineStrong, CircleShape)
+                Modifier.size(48.dp)
                     .selectable(selected = on, role = Role.RadioButton, onClick = { AccentStore.select(c, Link.prefs) })
                     .semantics { contentDescription = names.getValue(c) },
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(c.color, CircleShape)
+                        .border(if (on) 2.dp else 0.5.dp, if (on) s.text else s.outlineStrong, CircleShape),
+                )
+            }
         }
     }
 }
