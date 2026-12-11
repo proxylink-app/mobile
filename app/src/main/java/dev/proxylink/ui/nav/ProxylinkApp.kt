@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 private const val ROUTE_SCAN = "scan"
 private const val ROUTE_NFC = "nfc"
 private const val ROUTE_NFC_SEND = "nfcsend"
+private const val ROUTE_NEARBY = "nearby"
 private const val ROUTE_SHARE = "shareflow"
 private const val ROUTE_SECTION = "settings/{section}"
 
@@ -101,6 +102,8 @@ fun ProxylinkApp() {
     // the sharing step of the app is opened through this, so the tiles and the share tab do not need to know the navigation
     // the background (and the backdrop of the glass surfaces) is drawn behind the whole app, so the scaffold itself is transparent
     CompositionLocalProvider(LocalShareFlow provides { nav.navigate(ROUTE_SHARE) }) {
+    // the request of a device nearby is a panel over any screen (it shows nothing while there is no request)
+    dev.proxylink.ui.screens.NearbyIncomingPanel()
     AppBackdrop {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -163,9 +166,12 @@ fun ProxylinkApp() {
                 ShareScreen(
                     onScan = { nav.navigate(ROUTE_SCAN) },
                     onShowQr = { PhoneLink.beginOffer(appCtx); nav.navigate("settings/phones") },
+                    // the bluetooth sending is offered only where the phone has bluetooth low energy
+                    onNearby = if (appCtx.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)) { { nav.navigate(ROUTE_NEARBY) } } else null,
                 )
             }
             composable(ROUTE_NFC_SEND) { NfcSendScreen(onClose = { nav.popBackStack() }) }
+            composable(ROUTE_NEARBY) { dev.proxylink.ui.screens.NearbySendScreen(onClose = { nav.popBackStack() }, onScanQr = { nav.navigate(ROUTE_SCAN) }) }
             // the sharing step for what was picked in the app (dashboard tiles, share tab); after a process death nothing is pending and it closes
             composable(ROUTE_SHARE) {
                 if (!PendingShare.hasContent) LaunchedEffect(Unit) { nav.popBackStack() }

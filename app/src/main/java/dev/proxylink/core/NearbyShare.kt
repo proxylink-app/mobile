@@ -96,7 +96,7 @@ object NearbyShare {
     private val sTick = object : Runnable { override fun run() { if (send.active) { tickSend(); main.postDelayed(this, 300) } } }
 
     private fun upd(f: SendState.() -> SendState) { send = send.f() }
-    private fun SendState.with(
+    private fun SendState.cp(
         stage: NearbyProtocol.SendStage = this.stage, found: List<Found> = this.found, receiver: String = this.receiver, code: String = this.code,
         deadline: Long = this.deadline, bytes: Long = this.bytes, failure: NearbyProtocol.Failure? = this.failure,
     ) = SendState(stage, name, size, found, receiver, code, deadline, bytes, failure)
@@ -122,7 +122,7 @@ object NearbyShare {
 
     fun choose(address: String) {
         if (send.stage != NearbyProtocol.SendStage.LIST && send.stage != NearbyProtocol.SendStage.SEARCH) return
-        upd { with(stage = NearbyProtocol.SendStage.CONNECTING) }
+        upd { cp(stage = NearbyProtocol.SendStage.CONNECTING) }
         central?.connect(address)
     }
 
@@ -133,7 +133,7 @@ object NearbyShare {
         if (send.stage != NearbyProtocol.SendStage.VERIFY) return
         val json = JSONObject().put("name", send.name).put("size", send.size).put("from", Link.prefs.name).toString().toByteArray()
         central?.send(byteArrayOf(M_REQUEST) + NearbyCrypto.seal(key, json, aad(M_REQUEST, s)))
-        upd { with(stage = NearbyProtocol.SendStage.REQUEST, deadline = System.currentTimeMillis() + NearbyProtocol.REQUEST_MS) }
+        upd { cp(stage = NearbyProtocol.SendStage.REQUEST, deadline = System.currentTimeMillis() + NearbyProtocol.REQUEST_MS) }
         main.postDelayed(sTimeout, NearbyProtocol.REQUEST_MS)
     }
 
@@ -144,7 +144,7 @@ object NearbyShare {
 
     private fun failSend(f: NearbyProtocol.Failure) {
         endSend()
-        send = send.with(stage = NearbyProtocol.SendStage.FAILED, failure = f)
+        send = send.cp(stage = NearbyProtocol.SendStage.FAILED, failure = f)
     }
 
     private fun endSend() {
@@ -162,7 +162,7 @@ object NearbyShare {
             if (send.stage != NearbyProtocol.SendStage.SEARCH && send.stage != NearbyProtocol.SendStage.LIST) return
             val tag = found.id.takeLast(2).joinToString("") { "%02X".format(it) }
             val rest = send.found.filter { it.address != found.address }
-            upd { with(stage = NearbyProtocol.SendStage.LIST, found = (rest + Found(found.address, tag, found.rssi)).sortedByDescending { it.rssi }) }
+            upd { cp(stage = NearbyProtocol.SendStage.LIST, found = (rest + Found(found.address, tag, found.rssi)).sortedByDescending { it.rssi }) }
         }
 
         override fun onScanEnd() {
@@ -180,18 +180,18 @@ object NearbyShare {
                 M_HELLO_R -> {
                     if (message.size != HELLO_SIZE || s.key != null) return failSend(NearbyProtocol.Failure.CODE_MISMATCH)
                     if (!derive(s, message.copyOfRange(1, 66), message.copyOfRange(66, HELLO_SIZE))) return failSend(NearbyProtocol.Failure.CODE_MISMATCH)
-                    upd { with(stage = NearbyProtocol.SendStage.VERIFY, code = s.code) }
+                    upd { cp(stage = NearbyProtocol.SendStage.VERIFY, code = s.code) }
                 }
                 M_NAME -> {
                     val key = s.key ?: return
                     val n = NearbyCrypto.open(key, message.copyOfRange(1, message.size), aad(M_NAME, s)) ?: return
-                    upd { with(receiver = String(n).take(40)) }
+                    upd { cp(receiver = String(n).take(40)) }
                 }
                 M_ACCEPT -> {
                     val key = s.key ?: return
                     if (send.stage != NearbyProtocol.SendStage.REQUEST || NearbyCrypto.open(key, message.copyOfRange(1, message.size), aad(M_ACCEPT, s)) == null) return
                     main.removeCallbacks(sTimeout)
-                    upd { with(stage = NearbyProtocol.SendStage.HOTSPOT) }
+                    upd { cp(stage = NearbyProtocol.SendStage.HOTSPOT) }
                     sCtx?.let { Hotspot.start(it) }
                     sPhase = 1; sPhaseSince = System.currentTimeMillis()
                     main.post(sTick)
@@ -240,8 +240,8 @@ object NearbyShare {
                 val st = NfcShare.send
                 when (st.stage) {
                     NfcShare.SendStage.CONNECTED, NfcShare.SendStage.SENDING ->
-                        upd { with(stage = NearbyProtocol.SendStage.TRANSFER, bytes = st.bytes) }
-                    NfcShare.SendStage.DONE -> { endSend(); send = send.with(stage = NearbyProtocol.SendStage.DONE, bytes = send.size) }
+                        upd { cp(stage = NearbyProtocol.SendStage.TRANSFER, bytes = st.bytes) }
+                    NfcShare.SendStage.DONE -> { endSend(); send = send.cp(stage = NearbyProtocol.SendStage.DONE, bytes = send.size) }
                     NfcShare.SendStage.DENIED -> failSend(NearbyProtocol.Failure.DECLINED)
                     NfcShare.SendStage.TIMEOUT -> failSend(NearbyProtocol.Failure.EXPIRED)
                     NfcShare.SendStage.FAILED -> failSend(if (st.error == "hash") NearbyProtocol.Failure.HASH_MISMATCH else NearbyProtocol.Failure.JOIN_CANCELLED)

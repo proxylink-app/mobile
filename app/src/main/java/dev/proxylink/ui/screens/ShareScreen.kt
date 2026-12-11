@@ -54,7 +54,7 @@ private fun stateOf(status: String) = when (status) {
 }
 
 @Composable
-fun ShareScreen(onScan: () -> Unit, onShowQr: () -> Unit) {
+fun ShareScreen(onScan: () -> Unit, onShowQr: () -> Unit, onNearby: (() -> Unit)? = null) {
     var filter by rememberSaveable { mutableStateOf(0) }
     val rows by remember {
         derivedStateOf {
@@ -76,6 +76,7 @@ fun ShareScreen(onScan: () -> Unit, onShowQr: () -> Unit) {
     val days = shown.groupBy { java.time.Instant.ofEpochMilli(it.ts).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }
     Column(Modifier.fillMaxSize().padding(horizontal = ProxyTokens.screenMargin, vertical = ProxyTokens.gap), verticalArrangement = Arrangement.spacedBy(ProxyTokens.gap)) {
         ScreenHeader(stringResource(R.string.tab_share))
+        if (onNearby != null) AppOutlinedButton(onClick = onNearby, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nearby_title)) }
         ProxyRowSegments(
             listOf(
                 stringResource(R.string.share_f_all), stringResource(R.string.share_state_active), stringResource(R.string.share_state_waiting),
