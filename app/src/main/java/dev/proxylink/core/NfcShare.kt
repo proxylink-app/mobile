@@ -53,7 +53,7 @@ import org.json.JSONObject
 // it reaches the other phone by touching (nfc card emulation, see NfcOfferService) or by the qr code. the other phone connects, pins the
 // fingerprint from the ticket (so only the phone it touched is accepted), and proves it holds the token. only then does the sender tell who
 // sends and what; the receiver accepts or declines; the image is sent, hashed and confirmed on both sides. either side can cancel, the
-// whole offer ends by itself after OFFER_TTL_MS. only images for now: the ticket and the frames carry a "type", so other files can follow
+// whole offer ends by itself after OFFER_TTL_MS. nfc and the qr code send images; sending to a device nearby (docs/nearby.md) also any file (type "file")
 //
 // why the local network and not Wi-Fi Direct: no extra permission or pairing dialog on either phone, the same TLS pinning idea as the pc
 // link, and the hotspot of the sender (settings > connection) already covers "no shared Wi-Fi". Wi-Fi Direct could be added later as
@@ -124,7 +124,7 @@ object NfcShare {
 
     // ---------------- sender ----------------
 
-    private class Prepared(val file: File, val name: String, val size: Long, val mime: String, val sha: String, val ownsFile: Boolean)
+    private class Prepared(val file: File, val name: String, val size: Long, val mime: String, val sha: String, val ownsFile: Boolean, val type: String = "image")
 
     private class Offer(
         val ticket: Ticket, val server: SSLServerSocket, val alias: String, val prepared: Prepared, val deadline: Long,
@@ -154,12 +154,14 @@ object NfcShare {
 
     // starts an offer for the picked image. the image is read once here (copied or optimized, hashed); nothing is sent before the
     // other phone has connected with the ticket and accepted
-    fun beginSend(ctx: Context, uri: Uri) {
+    // anyFile = false (nfc and the qr code): images only, as before. anyFile = true (sending to a device nearby, docs/nearby.md): any file up to
+    // NearbyProtocol.DEFAULT_MAX_BYTES; an image is still optimized as the settings say
+    fun beginSend(ctx: Context, uri: Uri, anyFile: Boolean = false) {
         if (send.active) return
         val app = ctx.applicationContext
         send = SendState(SendStage.PREPARING)
         Thread {
-            val prepared = prepare(app, uri)
+            val prepared = prepare(app, uri, anyFile)
             if (prepared == null) { main.post { send = SendState(SendStage.NOT_AN_IMAGE) }; return@Thread }
             val ip = localIpv4()
             if (ip == null) { discard(prepared); main.post { send = SendState(SendStage.NO_NETWORK) }; return@Thread }
@@ -206,18 +208,21 @@ object NfcShare {
 
     private fun discard(p: Prepared) { if (p.ownsFile) runCatching { p.file.delete() } }
 
-    private fun prepare(ctx: Context, uri: Uri): Prepared? = try {
+    private fun prepare(ctx: Context, uri: Uri, anyFile: Boolean): Prepared? = try {
         val cr = ctx.contentResolver
-        val mime = cr.getType(uri).orEmpty()
-        if (!mime.startsWith("image/")) null
+        val mime = cr.getType(uri).orEmpty().ifBlank { if (anyFile) "application/octet-stream" else "" }
+        val isImage = mime.startsWith("image/")
+        if (!isImage && !anyFile) null
         else {
-            var name = "image"
+            var name = if (isImage) "image" else "file"
             runCatching {
                 cr.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0)?.let { name = it } }
             }
             val q = ImageOptimizer.Quality.from(Link.prefs.imageQuality)
-            val opt = if (q != ImageOptimizer.Quality.ORIGINAL) ImageOptimizer.optimize(ctx, uri, q) else null
-            if (opt != null) Prepared(opt.file, opt.name, opt.file.length(), "image/jpeg", hashOf(opt.file), true)
+            val opt = if (isImage && q != ImageOptimizer.Quality.ORIGINAL) ImageOptimizer.optimize(ctx, uri, q) else null
+            val limit = if (anyFile) NearbyProtocol.DEFAULT_MAX_BYTES else MAX_IMAGE
+            val type = if (isImage) "image" else "file"
+            if (opt != null) Prepared(opt.file, opt.name, opt.file.length(), "image/jpeg", hashOf(opt.file), true, type)
             else {
                 val dir = File(ctx.cacheDir, "nfcshare").apply { mkdirs() }
                 val f = File(dir, UUID.randomUUID().toString())
@@ -229,12 +234,12 @@ object NfcShare {
                         while (true) {
                             val n = input.read(buf); if (n < 0) break
                             total += n
-                            if (total > MAX_IMAGE) { throw IOException("too big") }
+                            if (total > limit) { throw IOException("too big") }
                             out.write(buf, 0, n); md.update(buf, 0, n)
                         }
                     }
                 }
-                Prepared(f, name, total, mime, hex(md.digest()), true)
+                Prepared(f, name, total, mime, hex(md.digest()), true, type)
             }
         }
     } catch (e: Exception) { null }
@@ -333,7 +338,7 @@ object NfcShare {
             try {
                 writeFrame(
                     out,
-                    JSONObject().put("t", "meta").put("type", "image").put("name", o.prepared.name).put("size", o.prepared.size)
+                    JSONObject().put("t", "meta").put("type", o.prepared.type).put("name", o.prepared.name).put("size", o.prepared.size)
                         .put("mime", o.prepared.mime).put("sha256", o.prepared.sha).put("from", Link.prefs.name),
                 )
                 s.soTimeout = (DECISION_MS * 1000).toInt()           // time for the person on the other phone to decide
@@ -428,8 +433,10 @@ object NfcShare {
             val mime = meta.optString("mime")
             val sha = meta.optString("sha256").lowercase()
             val sender = meta.optString("from").take(40).ifBlank { "?" }
-            // only an image of a sane size with a proper hash is shown to the user at all
-            if (meta.optString("t") != "meta" || meta.optString("type") != "image" || !mime.startsWith("image/") || size !in 1..MAX_IMAGE || !Regex("[0-9a-f]{64}").matches(sha)) {
+            // only an image (or, from a device nearby, a file) of a sane size with a proper hash is shown to the user at all
+            val type = meta.optString("type")
+            val okType = (type == "image" && mime.startsWith("image/") && size in 1..MAX_IMAGE) || (type == "file" && mime.isNotBlank() && size in 1..NearbyProtocol.DEFAULT_MAX_BYTES)
+            if (meta.optString("t") != "meta" || !okType || !Regex("[0-9a-f]{64}").matches(sha)) {
                 main.post { recv = RecvState(RecvStage.FAILED, error = "offer") }; return
             }
             main.post { recv = RecvState(RecvStage.OFFERED, sender, name, size) }
