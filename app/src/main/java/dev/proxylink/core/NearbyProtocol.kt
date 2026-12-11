@@ -9,7 +9,7 @@ object NearbyProtocol {
     const val DEFAULT_MAX_BYTES = 2L * 1024 * 1024 * 1024
 
     // the sender, in the order of the document
-    enum class SendStage { PICK, SEARCH, LIST, REQUEST, VERIFY, HOTSPOT, TRANSFER, DONE, FAILED }
+    enum class SendStage { PICK, SEARCH, LIST, CONNECTING, VERIFY, REQUEST, HOTSPOT, TRANSFER, DONE, FAILED }
 
     // the receiver: the bottom panel of the incoming request, then the join and the transfer
     enum class RecvStage { IDLE, REQUEST, JOIN, TRANSFER, DONE, FAILED }

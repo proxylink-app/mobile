@@ -14,5 +14,5 @@ class NearbyProtocolTest {
         assertFalse(NearbyProtocol.allowedSize(NearbyProtocol.DEFAULT_MAX_BYTES + 1)); assertFalse(NearbyProtocol.allowedSize(-1))
         assertTrue(NearbyProtocol.allowedSize(10, limit = 10)); assertFalse(NearbyProtocol.allowedSize(11, limit = 10))
     }
-    @Test fun senderHasTheEightStatesAndFailure() = assertEquals(9, NearbyProtocol.SendStage.entries.size)
+    @Test fun senderHasTheStatesOfTheDocumentAndConnecting() = assertEquals(10, NearbyProtocol.SendStage.entries.size)
 }
