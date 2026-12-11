@@ -47,17 +47,25 @@ object NearbyCrypto {
     }
 
     // null when the bytes are not a point of the curve (a wrong length, a wrong marker, a point off the curve)
-    fun publicFromBytes(b: ByteArray): PublicKey? = try {
-        if (b.size != 65 || b[0] != 0x04.toByte()) null
-        else {
+    fun publicFromBytes(b: ByteArray): PublicKey? {
+    return try {
+        if (b.size != 65 || b[0] != 0x04.toByte()) {
+            null
+        } else {
             val x = BigInteger(1, b.copyOfRange(1, 33))
             val y = BigInteger(1, b.copyOfRange(33, 65))
             // checked here and not left to the provider: y^2 = x^3 + ax + b (mod p), and both coordinates below p
             val p = (curve.curve.field as java.security.spec.ECFieldFp).p
-            if (x >= p || y >= p || y.multiply(y).mod(p) != x.pow(3).add(curve.curve.a.multiply(x)).add(curve.curve.b).mod(p)) return null
-            KeyFactory.getInstance("EC").generatePublic(ECPublicKeySpec(ECPoint(x, y), curve))
+            if (x >= p || y >= p || y.multiply(y).mod(p) != x.pow(3).add(curve.curve.a.multiply(x)).add(curve.curve.b).mod(p)) {
+                null
+            } else {
+                KeyFactory.getInstance("EC").generatePublic(ECPublicKeySpec(ECPoint(x, y), curve))
+            }
         }
-    } catch (e: Exception) { null }
+    } catch (e: Exception) {
+        null
+    }
+}
 
     fun sharedSecret(own: PrivateKey, peer: PublicKey): ByteArray =
         KeyAgreement.getInstance("ECDH").also { it.init(own); it.doPhase(peer, true) }.generateSecret()
