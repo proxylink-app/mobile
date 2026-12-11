@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -157,6 +158,11 @@
 
         <service
             android:name=".LinkService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <!-- the reception of files from devices nearby (docs/nearby.md): only while the person switched it on, with a visible notification -->
+        <service
+            android:name=".NearbyService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 

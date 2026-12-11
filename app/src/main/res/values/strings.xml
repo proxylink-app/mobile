@@ -831,4 +831,9 @@
     <string name="nearby_joining">joining the network…</string>
     <string name="nearby_receiving">receiving… %1$d %%</string>
     <string name="nearby_received">received: %1$s</string>
+    <string name="ch_nearby">receiving nearby</string>
+    <string name="nearby_recv_title">receive from devices nearby</string>
+    <string name="nearby_recv_hint">other phones nearby can offer you a file; you always decide. a notification shows while it is on, and it is off until you switch it on</string>
+    <string name="nearby_recv_on">receiving nearby is on</string>
+    <string name="nearby_recv_off">turn off</string>
 </resources>

@@ -104,6 +104,11 @@ fun ProxylinkApp() {
     CompositionLocalProvider(LocalShareFlow provides { nav.navigate(ROUTE_SHARE) }) {
     // the request of a device nearby is a panel over any screen (it shows nothing while there is no request)
     dev.proxylink.ui.screens.NearbyIncomingPanel()
+    // the reception nearby comes back after the app was closed only if the person had switched it on, and only with the permissions and bluetooth on
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val need = dev.proxylink.core.NearbyBle.missing(appCtx, dev.proxylink.core.NearbyBle.RECEIVE_PERMISSIONS + android.Manifest.permission.POST_NOTIFICATIONS)
+        if (Link.prefs.nearbyReceive && !dev.proxylink.core.NearbyShare.receiving && need.isEmpty() && dev.proxylink.core.NearbyBle.enabled(appCtx)) dev.proxylink.NearbyService.start(appCtx)
+    }
     AppBackdrop {
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,

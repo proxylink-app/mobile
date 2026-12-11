@@ -226,6 +226,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("look_notice", false)
         set(v) = sp.edit().putBoolean("look_notice", v).apply()
 
+    // the reception from devices nearby (docs/nearby.md, point 3): off until the person switches it on
+    var nearbyReceive: Boolean
+        get() = sp.getBoolean("nearbyrx", false)
+        set(v) = sp.edit().putBoolean("nearbyrx", v).apply()
+
     var autoAccept: Boolean
         get() = sp.getBoolean("autoaccept", false)
         set(v) = sp.edit().putBoolean("autoaccept", v).apply()

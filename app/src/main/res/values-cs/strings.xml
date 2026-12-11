@@ -831,4 +831,9 @@
     <string name="nearby_joining">připojuji se k síti…</string>
     <string name="nearby_receiving">přijímám… %1$d %%</string>
     <string name="nearby_received">přijato: %1$s</string>
+    <string name="ch_nearby">příjem v okolí</string>
+    <string name="nearby_recv_title">příjem ze zařízení poblíž</string>
+    <string name="nearby_recv_hint">ostatní telefony poblíž vám mohou nabídnout soubor, vždy rozhodujete vy; při zapnutí svítí oznámení a bez vašeho zapnutí je to vypnuto</string>
+    <string name="nearby_recv_on">příjem v okolí je zapnutý</string>
+    <string name="nearby_recv_off">vypnout</string>
 </resources>

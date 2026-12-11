@@ -700,14 +700,22 @@ private fun AboutSection(onBack: () -> Unit) {
 }
 
 // v3.0.0: the page of the features. automatic acceptance from paired devices (off by default; switching it on lowers a protection, so it is verified),
-// its size limit, and the clipboard sync. there is no switch for nearby sharing (Bluetooth + a temporary hotspot): it is not built, and a switch that
-// does nothing is not shown
+// its size limit, the clipboard sync, and the reception from devices nearby (off until the person switches it on; the permissions and the
+// reason come first, and the service shows its notification while it runs)
 @Composable
 private fun FeaturesSection(onBack: () -> Unit) {
     var accept by remember { mutableStateOf(Link.prefs.autoAccept) }
     var acceptMax by remember { mutableIntStateOf(Link.prefs.autoAcceptMaxMb) }
     var clip by remember { mutableStateOf(Link.clipEnabled) }
     val guard = rememberAuthGuard()
+    val fctx = LocalContext.current
+    val enableNearby = {
+        if (!dev.proxylink.core.NearbyBle.enabled(fctx)) android.widget.Toast.makeText(fctx, R.string.nearby_err_bt_off, android.widget.Toast.LENGTH_LONG).show()
+        else { Link.prefs.nearbyReceive = true; dev.proxylink.NearbyService.start(fctx) }
+    }
+    val nearbyPerms = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r.values.all { it }) enableNearby() else android.widget.Toast.makeText(fctx, R.string.nearby_err_perm, android.widget.Toast.LENGTH_LONG).show()
+    }
     SubScreen(stringResource(R.string.title_features), onBack) {
         Panel {
             SwitchRow(stringResource(R.string.set_accept_paired), accept) { on ->
@@ -723,6 +731,15 @@ private fun FeaturesSection(onBack: () -> Unit) {
             }
         }
         Panel { SwitchRow(stringResource(R.string.set_clip), clip) { clip = it; Link.changeClipEnabled(it) } }
+        Panel {
+            SwitchRow(stringResource(R.string.nearby_recv_title), dev.proxylink.core.NearbyShare.receiving) { on ->
+                if (on) {
+                    val need = dev.proxylink.core.NearbyBle.missing(fctx, dev.proxylink.core.NearbyBle.RECEIVE_PERMISSIONS + android.Manifest.permission.POST_NOTIFICATIONS)
+                    if (need.isEmpty()) enableNearby() else nearbyPerms.launch(need.toTypedArray())
+                } else { Link.prefs.nearbyReceive = false; dev.proxylink.NearbyService.stop(fctx) }
+            }
+            Text(stringResource(R.string.nearby_recv_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
