@@ -10,8 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import dev.proxylink.ui.components.ProxyLogo
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,7 +59,7 @@ fun NfcSendScreen(onClose: () -> Unit) {
     val qrShown = waiting && st.qr != null && (showQr || !nfcOn)
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        // while the qr code is shown the screen holds the code, the small logo and the buttons, no text and no timer
+        // while the qr code is shown the screen holds the code and the buttons, no text, no timer and no icon
         if (!qrShown) ScreenHeader(stringResource(R.string.nfc_send_title))
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScrollCompat(),
@@ -149,7 +147,8 @@ fun NfcSendScreen(onClose: () -> Unit) {
 }
 
 // the qr code as black dots on a white square with a quiet zone, whatever the theme: scanners need that contrast. the data modules are round dots (84 % of the cell), the
-// three corner marks are rounded squares (a ring and a block), so the code stays easy to find; the error correction is level H (about 30 %)
+// three corner marks are rounded squares (a ring and a block), so the code stays easy to find; the error correction is level H (about 30 %).
+// no icon on or under the code (v3.0.0)
 @Composable
 fun QrView(text: String) {
     val modules = remember(text) { QrCode.encode(text) } ?: return
@@ -171,7 +170,5 @@ fun QrView(text: String) {
                 drawRoundRect(Color.Black, Offset(left + 2 * cell, top + 2 * cell), Size(3 * cell, 3 * cell), CornerRadius(cell))
             }
         }
-        // the logo sits in the empty corner of the quiet zone (outside the modules), so it never covers the code
-        Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).clearAndSetSemantics {}) { ProxyLogo(size = 16.dp, useBrand = true) }
     }
 }
