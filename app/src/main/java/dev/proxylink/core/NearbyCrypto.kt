@@ -52,6 +52,9 @@ object NearbyCrypto {
         else {
             val x = BigInteger(1, b.copyOfRange(1, 33))
             val y = BigInteger(1, b.copyOfRange(33, 65))
+            // checked here and not left to the provider: y^2 = x^3 + ax + b (mod p), and both coordinates below p
+            val p = (curve.curve.field as java.security.spec.ECFieldFp).p
+            if (x >= p || y >= p || y.multiply(y).mod(p) != x.pow(3).add(curve.curve.a.multiply(x)).add(curve.curve.b).mod(p)) return null
             KeyFactory.getInstance("EC").generatePublic(ECPublicKeySpec(ECPoint(x, y), curve))
         }
     } catch (e: Exception) { null }
